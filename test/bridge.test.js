@@ -5,6 +5,16 @@ const input = { language: 'python', code: 'def add(a,b):\n    result=a+b', quest
 const delta = { type: 'text-delta', text: 'hint' };
 const stop = { type: 'finish', reason: { kind: 'stop' } };
 
+test('add exercise: distinguish a teaching hint from an unrelated answer or a full fix', () => {
+  const { checkAddHint } = require('./check-add-hint');
+  const reply = '运行 add(8, 1)，观察函数把什么传回调用方。';
+  assert.doesNotThrow(() => checkAddHint(reply));
+  assert.doesNotThrow(() => checkAddHint('函数没有返回值。试试打印 add(2, 3)。'));
+  for (const bad of ['返回', '试试打印两个参数。', '验证方法：直接添加 return result', '请检查调用者的名字']) {
+    assert.throws(() => checkAddHint(bad));
+  }
+});
+
 test('one model request with no tools or previous turns, only final text', async () => {
   const { hint } = await import('../bridge/runner.mjs');
   const output = await hint({ stream(request) {

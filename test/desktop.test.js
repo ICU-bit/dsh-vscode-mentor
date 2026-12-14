@@ -8,12 +8,12 @@ const approve = async () => true;
 
 async function setup(t) {
   const { apply } = await import('../companion/index.mjs');
-  let command;
+  const commands = new Map();
   const calls = [];
   const cleanup = [];
   const ctx = {
     effect: init => cleanup.push(init()),
-    commands: { register(def) { command = def; return () => { command = undefined; }; } },
+    commands: { register(def) { commands.set(def.name, def); return () => commands.delete(def.name); } },
     agentDefaultModel: { currentSelection: () => ({ provider: 'local', model: 'tutor' }) },
     llm: { stream(req) {
       calls.push(req);
@@ -23,14 +23,23 @@ async function setup(t) {
   apply(ctx);
   const dispose = () => { while (cleanup.length) cleanup.pop()(); };
   t.after(dispose);
+  const command = commands.get('mentor');
   assert.equal(command.name, 'mentor');
   const start = async () => {
     const out = await command.handler({ rawInput: '' });
     assert.equal(out.kind, 'success');
     return out.text.match(/mentor:\d+:[0-9a-f]{32}/)[0];
   };
-  return { ctx, start, calls, dispose, command };
+  return { ctx, start, calls, dispose, command, commands };
 }
+
+test('a bare menu command can revoke a pending pairing', async t => {
+  const { start, commands } = await setup(t);
+  const ticket = await start();
+  assert.ok(commands.has('mentor-stop'));
+  await commands.get('mentor-stop').handler({ rawInput: '' });
+  await assert.rejects(askDesktop(ticket, input, { confirm: approve }));
+});
 
 test('two minute expiry and explicit stop both revoke pending invitations', async t => {
   const { start, command, calls } = await setup(t);

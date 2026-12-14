@@ -7,6 +7,7 @@ exports.run = async () => {
   const workspace = process.env.MENTOR_FIXTURE;
   const live = process.env.MENTOR_LIVE === '1';
   const desktop = process.env.MENTOR_DESKTOP === '1';
+  const interactive = desktop && live;
   assert.equal(vscode.workspace.workspaceFolders[0].uri.fsPath.toLowerCase(), workspace.toLowerCase());
   assert.ok(vscode.workspace.isTrusted, 'Expected a trusted test fixture');
   const ext = vscode.extensions.getExtension('icu-bit.dsh-vscode-mentor');
@@ -33,13 +34,29 @@ exports.run = async () => {
     const ui = {
       showInputBox: async options => {
         prompts.push(options.password ? 'ticket' : 'question');
-        return options.password ? require('./start-fixture').pair() : question;
+        if (!options.password) return question;
+        if (!interactive) return require('./start-fixture').pair();
+        const token = new vscode.CancellationTokenSource();
+        const timeout = setTimeout(() => token.cancel(), 240000);
+        try { return await vscode.window.showInputBox(options, token.token); }
+        finally { clearTimeout(timeout); token.dispose(); }
       },
       async showInformationMessage(title, options, send) {
         if (!send) { answer = options.detail; return; }
         assert.ok(options.detail.endsWith(edited));
         assert.ok(options.detail.includes('python'));
         model = title;
+        if (interactive) {
+          assert.equal(document.getText(), edited);
+          assert.ok(options.detail.includes(question));
+          assert.doesNotMatch(title, /mentor-fixture/);
+          // Extension test hosts refuse modal dialogs. Keep confirmation explicit.
+          const choice = await vscode.window.showQuickPick([
+            { label: '取消', detail: '不发送任何代码' },
+            { label: send, description: 'Python · 可能产生云端费用', detail: question }
+          ], { title, placeHolder: '仅发送当前选中的两行练习代码、语言和问题', ignoreFocusOut: true });
+          return choice?.label === send ? send : undefined;
+        }
         if (!live) assert.match(title, /mentor-fixture \/ test/);
         return send;
       }
@@ -56,17 +73,18 @@ exports.run = async () => {
     prompts.length = 0;
     await askSelection(controller, ui, desktop);
     assert.deepEqual(prompts, desktop ? ['question', 'ticket'] : ['question']);
-    assert.ok(answer);
+    assert.ok(answer, 'No answer: pairing or model confirmation was cancelled or expired');
     assert.equal(document.getText(), edited);
     assert.equal(readFileSync(file, 'utf8'), saved);
     assert.ok(document.isDirty);
-    if (live) assert.match(answer, /return|返回|None/i);
-    else assert.equal(answer, 'fixture: 检查返回值');
+    // Keep transport evidence even when the response needs human review.
     writeFileSync(join(workspace, '..', 'result.json'), JSON.stringify({
       vscode: vscode.version, desktop, live, model, answer, bufferUnchanged: true, diskUnchanged: true
     }));
+    if (live) require('./check-add-hint').checkAddHint(answer);
+    else assert.equal(answer, 'fixture: 检查返回值');
   } finally {
-    if (desktop) await require('./start-fixture').stop();
+    if (desktop && !live) await require('./start-fixture').stop();
     await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
   }
 };

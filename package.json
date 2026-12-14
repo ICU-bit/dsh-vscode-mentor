@@ -23,6 +23,7 @@
   "scripts": {
     "test": "node --test test/mentor.test.js test/bridge.test.js test/desktop.test.js",
     "test:desktop": "node test/run-host.js --desktop",
+    "test:desktop:live": "node test/run-host.js --desktop --live",
     "test:host": "node test/run-host.js",
     "test:live": "node test/run-host.js --live"
   }

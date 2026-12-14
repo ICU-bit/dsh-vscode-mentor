@@ -5,8 +5,10 @@ export function apply(ctx) {
   ctx.get('appReady').onReady(async () => {
     try {
       if (ctx.agentDefaultModel.currentSelection().provider !== 'mentor-fixture') return exit(1);
-      const cmd = ctx.commands.find({ ctx }, 'mentor');
-      const result = await cmd.handler({ rawInput: '' });
+      const events = [];
+      const agent = { ctx, session: { append: type => events.push(type) } };
+      const { result } = await ctx.commands.execute(agent, '/mentor', [], new AbortController().signal);
+      if (events.join(',') !== 'command/run,command/done') return exit(1);
       if (result.kind !== 'success') return exit(1);
       process.stdin.on('end', () => exit(0));
       process.stdin.resume();

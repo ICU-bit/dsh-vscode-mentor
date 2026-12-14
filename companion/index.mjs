@@ -60,22 +60,29 @@ export function apply(ctx) {
   ctx.effect(() => {
     let active;
     const remove = ctx.commands.register({
-      name: 'mentor', description: '配对 VS Code 编程陪练一次，/mentor stop 取消', recordInput: false,
+      name: 'mentor', description: '配对 VS Code 编程陪练一次，/mentor-stop 取消', recordInput: false,
       async handler({ rawInput }) {
         const op = rawInput.trim();
-        if (op && op !== 'stop') return { kind: 'error', text: '请使用 /mentor 或 /mentor stop，不要在命令中粘贴代码。' };
+        if (op && op !== 'stop') return { kind: 'error', text: '请使用 /mentor 或 /mentor-stop，不要在命令中粘贴代码。' };
         active?.stop();
         if (op) return { kind: 'success', text: '已关闭配对并取消待处理的提问。' };
         const pending = active = invitation(ctx);
         try {
           const ticket = await pending.open();
-          return { kind: 'success', text: `在本机 VS Code 选中代码，右键「DSH Mentor: 向桌面端提问」，粘贴下一行。仅一次，2 分钟有效，请勿分享。\n${ticket}` };
+          return { kind: 'success', text: `点击展开配对码（仅一次，2 分钟有效，请勿分享）\n${ticket}` };
         } catch {
           pending.stop();
           return { kind: 'error', text: '未能开启本机配对，请重新执行 /mentor。' };
         }
       }
     });
-    return () => { active?.stop(); remove(); };
+    const removeStop = ctx.commands.register({
+      name: 'mentor-stop', description: '取消 VS Code 配对或正在进行的陪练检查', recordInput: false,
+      handler() {
+        active?.stop();
+        return { kind: 'success', text: '已关闭配对并取消待处理的提问。' };
+      }
+    });
+    return () => { active?.stop(); removeStop(); remove(); };
   });
 }

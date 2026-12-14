@@ -1,0 +1,34 @@
+# Private validation notes, model output and isolated test profiles
+/docs/probe.md
+*.local.md
+/.local/
+/docs/local/
+mentor-host-*/
+result.json
+test-results/
+logs/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local tools and build output
+.vscode/
+.vscode-test/
+.idea/
+node_modules/
+coverage/
+dist/
+out/
+*.vsix
+*.tgz
+*.tmp
+Thumbs.db
+.DS_Store
