@@ -1,0 +1,3 @@
+- insert:
+    - id: mentor-companion
+      name: '@icu-bit/dsh-mentor-companion'

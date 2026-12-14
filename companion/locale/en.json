@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "VS Code mentor",
+    "description": "Run /mentor and choose DSH Mentor: 向桌面端提问 on a local VS Code selection. The private code expires in two minutes or after one request. Confirmation sends the question, language and selected text to the desktop default model, which may incur charges. No tools. Run /mentor stop or disable the plugin to cancel."
+  }
+}

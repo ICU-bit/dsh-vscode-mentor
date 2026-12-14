@@ -1,0 +1,7 @@
+- id: headless-runner
+  disabled: true
+- insert:
+    - id: mentor-companion
+      name: ../companion/index.mjs
+    - id: mentor-test-driver
+      name: ./driver.mjs

@@ -1,7 +1,7 @@
 {
   "name": "dsh-vscode-mentor",
   "displayName": "DSH VS Code Mentor (Probe)",
-  "description": "Ask for a read-only hint about your current selection using the local DSH CLI on Windows.",
+  "description": "Ask for a read-only hint about your selection using DSH Desktop or the local CLI on Windows.",
   "publisher": "icu-bit",
   "version": "0.0.1",
   "private": true,
@@ -11,11 +11,18 @@
   "extensionKind": ["ui"],
   "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": { "supported": false } },
   "contributes": {
-    "commands": [{ "command": "dshMentor.ask", "title": "DSH Mentor: 询问选中代码" }],
-    "menus": { "editor/context": [{ "command": "dshMentor.ask", "when": "editorHasSelection && resourceScheme == file", "group": "navigation@9" }] }
+    "commands": [
+      { "command": "dshMentor.desktop", "title": "DSH Mentor: 向桌面端提问" },
+      { "command": "dshMentor.ask", "title": "DSH Mentor: 询问选中代码 (CLI)" }
+    ],
+    "menus": { "editor/context": [
+      { "command": "dshMentor.desktop", "when": "editorHasSelection && resourceScheme == file", "group": "navigation@8" },
+      { "command": "dshMentor.ask", "when": "editorHasSelection && resourceScheme == file", "group": "navigation@9" }
+    ] }
   },
   "scripts": {
-    "test": "node --test test/mentor.test.js test/bridge.test.js",
+    "test": "node --test test/mentor.test.js test/bridge.test.js test/desktop.test.js",
+    "test:desktop": "node test/run-host.js --desktop",
     "test:host": "node test/run-host.js",
     "test:live": "node test/run-host.js --live"
   }

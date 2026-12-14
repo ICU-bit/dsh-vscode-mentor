@@ -2,7 +2,7 @@
 
 一个面向 VS Code 的 AI 编程陪练项目，计划连接 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)。我们希望帮助学习者搞清楚三件事：**下一步写在哪里、为什么这样写、怎么验证自己写对了**。代码由学习者自己完成。
 
-> **项目状态：技术验证。** 当前分支提供 Windows 手动选区提问原型，尚未发布。参见[运行方法和验证结果](docs/probe.md)。下文中的自动陪练和项目路线仍是设计目标。
+> **项目状态：技术验证。** 本分支提供 VS Code 手动选区提问和 [DSH 配套插件](companion)，尚未发布。参见[桌面端配对与验证结果](docs/probe.md)。自动陪练和项目路线仍是设计目标。
 
 [提出学习场景](https://github.com/ICU-bit/dsh-vscode-mentor/issues/new) · [浏览讨论中的需求](https://github.com/ICU-bit/dsh-vscode-mentor/issues) · [查看贡献方式](#如何参与)
 

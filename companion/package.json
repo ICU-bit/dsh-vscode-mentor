@@ -1,0 +1,17 @@
+{
+  "name": "@icu-bit/dsh-mentor-companion",
+  "version": "0.0.1",
+  "description": "One-shot VS Code teaching hints using the DSH Host default model.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "dsh": "0.3.0-rc.2" },
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": ["index.mjs", "wire.cjs", "hint.mjs", "cordis.patch.yml", "icon.svg", "locale/*.json"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
