@@ -28,3 +28,10 @@ test('discard partial, failed, tool and empty responses', async () => {
 test('a missing runtime fails without another provider or a leaked snippet', async () => {
   await assert.rejects(ask(input, { node: 'mentor-missing-binary' }), /DSH/);
 });
+
+test('diagnostic carries a status but no raw provider message', async () => {
+  const { hint } = await import('../bridge/runner.mjs');
+  const failure = { code: 'auth', status: 401, message: 'private details' };
+  const stream = () => [{ type: 'finish', reason: { kind: 'error', failure } }];
+  await assert.rejects(hint({ stream }, {}, input), { message: 'HTTP 401' });
+});

@@ -1,0 +1,22 @@
+{
+  "name": "dsh-vscode-mentor",
+  "displayName": "DSH VS Code Mentor (Probe)",
+  "description": "Ask for a read-only hint about your current selection using the local DSH CLI on Windows.",
+  "publisher": "icu-bit",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "engines": { "vscode": "^1.95.0" },
+  "main": "./src/extension.js",
+  "extensionKind": ["ui"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": { "supported": false } },
+  "contributes": {
+    "commands": [{ "command": "dshMentor.ask", "title": "DSH Mentor: 询问选中代码" }],
+    "menus": { "editor/context": [{ "command": "dshMentor.ask", "when": "editorHasSelection && resourceScheme == file", "group": "navigation@9" }] }
+  },
+  "scripts": {
+    "test": "node --test test/mentor.test.js test/bridge.test.js",
+    "test:host": "node test/run-host.js",
+    "test:live": "node test/run-host.js --live"
+  }
+}
